@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cantina Do Lindaura — Reserve seu lanche</title>
+<meta name="description" content="Cantina Do Lindaura: confira o cardápio do dia e reserve seu lanche com antecedência no Colégio Estadual Profª Lindaura Ribeiro Lucas, em São José dos Pinhais - PR." />
+<meta name="theme-color" content="#c0150a" />
+<meta name="robots" content="noindex, nofollow" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Cantina Do Lindaura" />
+<meta property="og:description" content="Reserve seu lanche com antecedência e confira o cardápio do dia da Cantina Do Lindaura." />
+<meta property="og:image" content="assets/img/hero-wide.jpeg" />
+<meta property="og:locale" content="pt_BR" />
+
+<link rel="icon" href="assets/img/sequilho.png" type="image/png" />
+<link rel="apple-touch-icon" href="assets/img/sequilho.png" />
+
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<noscript>
+  <div style="padding:2rem;text-align:center;font-family:sans-serif;">
+    O site da Cantina Do Lindaura precisa de JavaScript habilitado para funcionar. Por favor, ative o JavaScript no seu navegador.
+  </div>
+</noscript>
+
+<!-- ===================== OVERLAY: CARREGANDO BANCO DE DADOS SQL ===================== -->
+<div id="db-loading-overlay" class="db-loading-overlay">
+  <div class="db-loading-box">
+    <i class="fa-solid fa-database fa-spin-pulse"></i>
+    <p>Iniciando banco de dados...</p>
+  </div>
+</div>
+
+<!-- ===================== TELA: LOGIN DO CLIENTE ===================== -->
+<div id="screen-customer-login" class="screen">
+  <div class="auth-layout">
+    <div class="auth-image">
+      <img src="assets/img/hero-wide.jpeg" alt="Cantina Do Lindaura" />
+      <div class="auth-image-overlay">
+        <div class="auth-brand">
+          <i class="fa-solid fa-utensils"></i>
+          <span class="brand-text">Cantina Do Lindaura</span>
+        </div>
+        <p id="auth-image-caption">Faça login para ver o cardápio e realizar suas reservas.</p>
+      </div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-form-wrap">
+
+        <div class="auth-mobile-brand">
+          <i class="fa-solid fa-utensils"></i>
+          <span class="brand-text">Cantina Do Lindaura</span>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="view-login" class="auth-view">
+          <div class="auth-head">
+            <div class="auth-icon-box"><i class="fa-solid fa-utensils"></i></div>
+            <h1>Bem-vindo!</h1>
+            <p class="muted">Acesse sua conta para continuar.</p>
+          </div>
+
+          <form id="form-login" novalidate>
+            <div class="field">
+              <label for="login-email">E-mail</label>
+              <div class="input-icon-wrap">
+                <i class="fa-regular fa-envelope field-icon" aria-hidden="true"></i>
+                <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email" />
+              </div>
+              <p class="error-msg" id="err-login-email" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Senha</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+                <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+                <button type="button" class="toggle-eye" data-target="login-password" aria-label="Mostrar senha"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+              </div>
+              <p class="error-msg" id="err-login-password" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn-primary full">Entrar</button>
+          </form>
+
+          <p class="switch-line">Ainda não tem conta? <button type="button" class="link-btn" id="go-register">Cadastre-se</button></p>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="view-register" class="auth-view hidden">
+          <button type="button" class="back-link" id="back-to-login-1"><i class="fa-solid fa-arrow-left"></i> Voltar ao login</button>
+          <div class="auth-head">
+            <div class="auth-icon-box"><i class="fa-solid fa-user"></i></div>
+            <h1>Criar conta</h1>
+            <p class="muted">Preencha os dados abaixo para se cadastrar.</p>
+          </div>
+
+          <form id="form-register" novalidate>
+            <div class="field">
+              <label for="reg-name">Nome completo</label>
+              <div class="input-icon-wrap">
+                <i class="fa-regular fa-user field-icon" aria-hidden="true"></i>
+                <input type="text" id="reg-name" placeholder="Seu nome" />
+              </div>
+              <p class="error-msg" id="err-reg-name" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-turma">Turma</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-users field-icon" aria-hidden="true"></i>
+                <input type="text" id="reg-turma" placeholder="Ex: 3º A, 2º B..." />
+              </div>
+              <p class="error-msg" id="err-reg-turma" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-email">E-mail</label>
+              <div class="input-icon-wrap">
+                <i class="fa-regular fa-envelope field-icon" aria-hidden="true"></i>
+                <input type="email" id="reg-email" placeholder="seu@email.com" />
+              </div>
+              <p class="error-msg" id="err-reg-email" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-password">Senha</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+                <input type="password" id="reg-password" placeholder="Ex: Lindaura@26" />
+                <button type="button" class="toggle-eye" data-target="reg-password" aria-label="Mostrar senha"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+              </div>
+              <p class="password-hint">Mínimo 6 caracteres, 1 letra maiúscula e 1 caractere especial (ex: !@#$%)</p>
+              <p class="error-msg" id="err-reg-password" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-confirm">Confirmar senha</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+                <input type="password" id="reg-confirm" placeholder="Repita a senha" />
+                <button type="button" class="toggle-eye" data-target="reg-confirm" aria-label="Mostrar senha"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+              </div>
+              <p class="error-msg" id="err-reg-confirm" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn-primary full">Criar conta</button>
+          </form>
+
+          <p class="switch-line">Já tem conta? <button type="button" class="link-btn" id="go-login">Entrar</button></p>
+        </div>
+
+        <!-- VERIFY (simulado) -->
+        <div id="view-verify" class="auth-view hidden">
+          <div class="verify-center">
+            <div class="auth-icon-box circle"><i class="fa-regular fa-envelope"></i></div>
+            <h1>Verifique seu e-mail</h1>
+            <p class="muted">Enviamos um link de confirmação para:</p>
+            <p class="pending-email" id="pending-email-text"></p>
+
+            <div class="steps-box">
+              <div class="step-line"><span class="step-num">1</span><span>Abra seu e-mail</span></div>
+              <div class="step-line"><span class="step-num">2</span><span>Clique em "Confirmar e-mail"</span></div>
+              <div class="step-line"><span class="step-num">3</span><span>Volte aqui e clique em Já confirmei</span></div>
+            </div>
+
+            <button type="button" class="btn-primary full" id="btn-verify-confirm">
+              <i class="fa-solid fa-circle-check"></i>&nbsp; Já confirmei meu e-mail
+            </button>
+            <button type="button" class="back-link center" id="back-to-login-2"><i class="fa-solid fa-arrow-left"></i> Voltar ao login</button>
+
+            <p class="tiny-note">Não recebeu? Verifique a caixa de spam ou <button type="button" class="link-btn" id="try-other-email">tente outro e-mail</button>.</p>
+          </div>
+        </div>
+
+        <!-- LOGIN VERIFICATION CODE (2FA) -->
+        <div id="view-login-code" class="auth-view hidden">
+          <div class="verify-center">
+            <div class="auth-icon-box circle"><i class="fa-solid fa-shield-halved"></i></div>
+            <h1>Código de verificação</h1>
+            <p class="muted">Enviamos um código de 6 dígitos para:</p>
+            <p class="pending-email" id="login-code-email-text"></p>
+
+            <div class="otp-inputs" id="otp-inputs">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-otp-index="0" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-otp-index="1" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-otp-index="2" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-otp-index="3" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-otp-index="4" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-otp-index="5" />
+            </div>
+            <p class="error-msg center" id="err-login-code"></p>
+
+            <p class="tiny-note demo-code-note" id="demo-code-note"></p>
+
+            <button type="button" class="btn-primary full" id="btn-login-code-confirm">
+              <i class="fa-solid fa-circle-check"></i>&nbsp; Confirmar código
+            </button>
+            <button type="button" class="link-btn center-link" id="btn-resend-login-code">Reenviar código</button>
+            <button type="button" class="back-link center" id="back-to-login-3"><i class="fa-solid fa-arrow-left"></i> Voltar ao login</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TELA: LOGIN ADMIN ===================== -->
+<div id="screen-admin-login" class="screen hidden">
+  <section class="admin-login-section">
+    <div class="auth-image">
+      <img src="assets/img/hero-wide.jpeg" alt="Cantina Do Lindaura" />
+      <div class="auth-image-overlay dark-overlay">
+        <div class="auth-brand">
+          <i class="fa-solid fa-utensils"></i>
+          <span class="brand-text">Cantina Do Lindaura</span>
+        </div>
+        <p>Área restrita — somente administradores autorizados.</p>
+      </div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-form-wrap">
+        <div class="auth-mobile-brand">
+          <i class="fa-solid fa-utensils"></i>
+          <span class="brand-text">Cantina Do Lindaura</span>
+        </div>
+
+        <div class="auth-head">
+          <div class="auth-icon-box"><i class="fa-solid fa-lock"></i></div>
+          <h1>Painel Administrativo</h1>
+          <p class="muted">Digite a senha para acessar as reservas.</p>
+        </div>
+
+        <form id="form-admin-login" novalidate>
+          <div class="field">
+              <label for="admin-password">Senha</label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-lock field-icon" aria-hidden="true"></i>
+              <input type="password" id="admin-password" placeholder="••••••••" autocomplete="current-password" />
+              <button type="button" class="toggle-eye" data-target="admin-password" aria-label="Mostrar senha"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+            </div>
+            <div class="error-line hidden" id="admin-error-line">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>Senha incorreta. Tente novamente.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary full">Entrar</button>
+        </form>
+
+        <p class="tiny-note center">Sessão encerrada ao fechar o navegador.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== APP PRINCIPAL ===================== -->
+<div id="screen-app" class="screen hidden">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <button class="nav-brand" data-nav="home">
+        <i class="fa-solid fa-utensils"></i>
+        <span class="brand-text">Cantina Do Lindaura</span>
+      </button>
+
+      <div class="nav-links desktop-only" id="nav-links">
+        <button class="nav-link" data-nav="home">Início</button>
+        <button class="nav-link" data-nav="menu">Cardápio</button>
+        <button class="nav-link" data-nav="reservation">Reserve sua Comida</button>
+        <button class="nav-link" data-nav="contact">Contato</button>
+        <button class="nav-link" data-nav="panel">Painel</button>
+      </div>
+
+      <div class="nav-customer desktop-only">
+        <div class="customer-pill">
+          <i class="fa-regular fa-circle-user"></i>
+          <span id="customer-name-desktop"></span>
+          <span class="turma-badge" id="customer-turma-desktop"></span>
+        </div>
+        <button id="customer-logout-desktop" class="icon-btn" title="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      </div>
+
+      <button class="hamburger mobile-only" id="hamburger-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="mobile-menu hidden" id="mobile-menu" role="menu">
+      <button class="nav-link mobile" data-nav="home">Início</button>
+      <button class="nav-link mobile" data-nav="menu">Cardápio</button>
+      <button class="nav-link mobile" data-nav="reservation">Reserve sua Comida</button>
+      <button class="nav-link mobile" data-nav="contact">Contato</button>
+      <button class="nav-link mobile" data-nav="panel">Painel</button>
+
+      <div class="mobile-customer">
+        <div class="customer-pill">
+          <i class="fa-regular fa-circle-user"></i>
+          <span id="customer-name-mobile"></span>
+          <span class="turma-badge" id="customer-turma-mobile"></span>
+        </div>
+        <button id="customer-logout-mobile" class="mobile-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- FLOATING CART BUTTON -->
+  <button id="cart-fab" class="cart-fab" aria-label="Abrir carrinho">
+    <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+    <span class="cart-badge hidden" id="cart-badge">0</span>
+  </button>
+
+  <!-- CART DRAWER -->
+  <div class="drawer-overlay hidden" id="drawer-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title-text" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><h3 id="drawer-title-text">Seu Pedido</h3></div>
+      <button class="icon-btn" id="close-drawer" aria-label="Fechar carrinho"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="drawer-items" id="drawer-items"></div>
+    <div class="drawer-footer hidden" id="drawer-footer">
+      <div class="drawer-total-row">
+        <span class="muted">Total</span>
+        <span class="drawer-total" id="drawer-total">R$ 0,00</span>
+      </div>
+      <button class="btn-primary full" id="drawer-checkout">Fazer Reserva</button>
+    </div>
+  </aside>
+
+  <!-- HERO -->
+  <section class="hero" id="section-home">
+    <div class="hero-bg">
+      <img src="assets/img/hero-wide.jpeg" alt="Cantina Do Lindaura" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <p class="eyebrow light">Bem-vindo ao</p>
+      <h1 class="hero-title">Cantina Do Lindaura</h1>
+      <p class="hero-subtitle">Sabores autênticos, momentos inesquecíveis. Reserve sua mesa e explore nosso cardápio cheio de delícias.</p>
+      <div class="hero-actions">
+        <button class="btn-primary lg" data-nav="reservation">Fazer Reserva</button>
+        <button class="btn-outline-white lg" data-nav="menu">Ver Cardápio</button>
+      </div>
+    </div>
+    <button class="hero-scroll-down" data-nav="menu"><i class="fa-solid fa-chevron-down"></i></button>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu-section" id="section-menu">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Nossa Cantina</p>
+        <h2 class="section-title">Cardápio</h2>
+        <p class="section-desc">Feito com carinho todos os dias para você. Confira o que temos hoje na cantina!</p>
+      </div>
+
+      <div class="category-filters" id="category-filters">
+        <button class="cat-btn active" data-cat="Todos">Todos</button>
+        <button class="cat-btn" data-cat="Salgados">Salgados</button>
+        <button class="cat-btn" data-cat="Industrializados">Industrializados</button>
+        <button class="cat-btn" data-cat="Sobremesas">Sobremesas</button>
+        <button class="cat-btn" data-cat="Bebidas">Bebidas</button>
+      </div>
+
+      <div class="menu-grid reveal" id="menu-grid"></div>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section class="reservation-section" id="section-reservation">
+    <div class="container">
+
+      <!-- FORM VIEW -->
+      <div class="reservation-grid" id="reservation-form-view">
+        <div class="reservation-info">
+          <p class="eyebrow">Garanta o seu</p>
+          <h2 class="section-title">Reserve sua Comida</h2>
+          <p class="reservation-text">Chega de fila e de perder o lanche favorito! Reserve com antecedência e garanta que a sua comida vai estar fresquinha e separadinha esperando por você. É rápido, fácil e vale muito a pena — porque nada é melhor do que a certeza de um lanche delicioso te aguardando na cantina. 🍽️</p>
+
+          <div class="info-card">
+            <div class="info-icon-box"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <p class="info-label">Telefone</p>
+              <p class="info-value">Colégio (41) 3282-0899</p>
+            </div>
+          </div>
+
+          <div class="school-logo-box">
+            <img src="assets/img/escola.jpeg" alt="Colégio Estadual Profª Lindaura Ribeiro Lucas" />
+          </div>
+        </div>
+
+        <div class="reservation-form-card reveal">
+          <h3>Dados da Reserva</h3>
+          <form id="form-reservation" novalidate>
+            <div class="field">
+              <label for="res-name">Nome completo</label>
+              <div class="input-icon-wrap">
+                <i class="fa-regular fa-user field-icon" aria-hidden="true"></i>
+                <input type="text" id="res-name" placeholder="Seu nome" />
+              </div>
+              <p class="error-msg" id="err-res-name" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="res-phone">Telefone / WhatsApp</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-phone field-icon" aria-hidden="true"></i>
+                <input type="tel" id="res-phone" placeholder="(11) 99999-9999" />
+              </div>
+              <p class="error-msg" id="err-res-phone" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="res-date">Data</label>
+              <div class="input-icon-wrap">
+                <i class="fa-regular fa-calendar field-icon" aria-hidden="true"></i>
+                <input type="date" id="res-date" />
+              </div>
+              <p class="error-msg" id="err-res-date" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="res-guests">Turma</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-users field-icon" aria-hidden="true"></i>
+                <input type="text" id="res-guests" placeholder="Ex: 3º A, 2º B..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="res-notes">Observações (opcional)</label>
+              <textarea id="res-notes" rows="3" placeholder="Alergias, preferências, ocasião especial..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary full lg">Confirmar Reserva</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUCCESS VIEW -->
+      <div class="reservation-success hidden" id="reservation-success-view">
+        <div class="success-card">
+          <i class="fa-solid fa-circle-check success-icon"></i>
+          <h2 class="section-title">Reserva Confirmada!</h2>
+          <p class="muted">Olá, <strong id="success-name" class="text-foreground"></strong>! Sua reserva foi realizada com sucesso.</p>
+
+          <div class="success-details">
+            <div class="success-row">
+              <i class="fa-regular fa-calendar"></i>
+              <span class="muted">Data:</span>
+              <span class="bold" id="success-date"></span>
+            </div>
+            <div class="success-row">
+              <i class="fa-solid fa-users"></i>
+              <span class="muted">Pessoas:</span>
+              <span class="bold" id="success-guests"></span>
+            </div>
+          </div>
+
+          <div class="success-cart hidden" id="success-cart-box">
+            <div class="success-cart-head"><i class="fa-solid fa-bag-shopping"></i><span>Itens do Pedido</span></div>
+            <div class="success-cart-list" id="success-cart-list"></div>
+          </div>
+
+          <p class="muted small">Entraremos em contato pelo número <strong id="success-phone"></strong> para confirmar.</p>
+
+          <button class="btn-primary" id="btn-new-reservation">Nova Reserva</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="section-contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Onde Estamos</p>
+        <h2 class="section-title">Venha nos Visitar</h2>
+        <p class="section-desc">Estamos localizados em São José dos Pinhais, prontos para recebê-los com muito carinho.</p>
+      </div>
+
+      <div class="contact-cards reveal">
+        <div class="contact-card">
+          <h4>Endereço</h4>
+          <p>R. Octávio Cim, 2201</p>
+          <p>Parque da Fonte, São José dos Pinhais - PR</p>
+          <p>CEP 83050-520</p>
+        </div>
+        <div class="contact-card">
+          <h4>Telefone</h4>
+          <p>Colégio (41) 3282-0899</p>
+        </div>
+        <div class="contact-card">
+          <h4>E-mail</h4>
+          <p>colegiolindauradirecao@gmail.com</p>
+        </div>
+      </div>
+
+      <div class="contact-map">
+        <img src="assets/img/hero-wide.jpeg" alt="Cantina Do Lindaura" />
+        <div class="contact-map-overlay">
+          <div class="contact-map-card">
+            <p class="map-card-title">Cantina Do Lindaura</p>
+            <p class="map-card-sub">R. Octávio Cim, 2201 — São José dos Pinhais, PR</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL ADMINISTRATIVO -->
+  <section class="panel-section hidden" id="section-panel">
+    <div class="container">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Administração</p>
+          <h2 class="section-title">Painel Administrativo</h2>
+          <p class="muted">Reservas e clientes cadastrados, direto do banco de dados SQLite.</p>
+        </div>
+        <div class="panel-head-actions">
+          <button class="btn-outline" id="panel-backup-btn" title="Baixar uma cópia do banco de dados SQLite">
+            <i class="fa-solid fa-database"></i> Backup do banco
+          </button>
+          <button class="btn-outline" id="panel-logout-btn">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair
+          </button>
+        </div>
+      </div>
+
+      <!-- CARTÕES DE ESTATÍSTICA -->
+      <div class="panel-stats">
+        <div class="panel-stat-card">
+          <div class="panel-stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+          <div>
+            <p class="panel-stat-value" id="stat-reservations">0</p>
+            <p class="panel-stat-label">Reservas registradas</p>
+          </div>
+        </div>
+        <div class="panel-stat-card">
+          <div class="panel-stat-icon"><i class="fa-solid fa-user-group"></i></div>
+          <div>
+            <p class="panel-stat-value" id="stat-accounts">0</p>
+            <p class="panel-stat-label">Pessoas cadastradas</p>
+          </div>
+        </div>
+        <div class="panel-stat-card">
+          <div class="panel-stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div>
+            <p class="panel-stat-value" id="stat-verified">0</p>
+            <p class="panel-stat-label">Contas verificadas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABAS -->
+      <div class="panel-tabs" role="tablist">
+        <button class="panel-tab-btn active" data-panel-tab="reservations" role="tab" aria-selected="true">
+          <i class="fa-solid fa-clipboard-list"></i> Reservas <span class="panel-tab-count" id="tab-count-reservations">0</span>
+        </button>
+        <button class="panel-tab-btn" data-panel-tab="clients" role="tab" aria-selected="false">
+          <i class="fa-solid fa-user-group"></i> Clientes cadastrados <span class="panel-tab-count" id="tab-count-clients">0</span>
+        </button>
+      </div>
+
+      <!-- ABA: RESERVAS -->
+      <div id="panel-tab-reservations" class="panel-tab-panel">
+        <div class="panel-toolbar">
+          <div class="panel-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="reservations-search" placeholder="Buscar por nome, turma ou telefone..." />
+          </div>
+          <button class="btn-outline" id="export-reservations-csv"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
+        </div>
+
+        <div class="panel-empty" id="panel-empty">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <p class="muted">Quando clientes fizerem reservas, elas aparecerão aqui.</p>
+        </div>
+
+        <div class="panel-list hidden" id="panel-list"></div>
+      </div>
+
+      <!-- ABA: CLIENTES CADASTRADOS -->
+      <div id="panel-tab-clients" class="panel-tab-panel hidden">
+        <div class="panel-toolbar">
+          <div class="panel-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="clients-search" placeholder="Buscar por nome, turma ou e-mail..." />
+          </div>
+          <button class="btn-outline" id="export-clients-csv"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
+        </div>
+
+        <div class="panel-empty" id="clients-empty">
+          <i class="fa-solid fa-user-group"></i>
+          <p class="muted">Assim que alguém criar uma conta no site, ela aparecerá aqui.</p>
+        </div>
+
+        <div class="client-grid hidden" id="client-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-line">
+          <i class="fa-solid fa-utensils"></i>
+          <span class="brand-text">Cantina Do Lindaura</span>
+        </div>
+        <p class="footer-desc">Uma experiência gastronômica italiana autêntica no coração da cidade. Sabores que contam histórias.</p>
+        <div class="social-row">
+          <a href="https://www.instagram.com/colegiolindaura/?hl=pt" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-contact">
+        <h4>Contato</h4>
+        <ul>
+          <li><i class="fa-solid fa-location-dot"></i><span>R. Octávio Cim, 2201 - Parque da Fonte, São José dos Pinhais - PR, 83050-520</span></li>
+          <li><i class="fa-solid fa-phone"></i><span>Colégio (41) 3282-0899</span></li>
+          <li><i class="fa-regular fa-envelope"></i><span>colegiolindauradirecao@gmail.com</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Cantina Do Lindaura — Todos os direitos reservados</p>
+    </div>
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"
+  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="js/utils.js"></script>
+<script src="js/db.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/reservation.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
