@@ -74,7 +74,7 @@ const MENU_ITEMS = [
   },
 ];
 
-const ADMIN_PASSWORD = "cantina2026";
+const ADMIN_PASSWORD = "CantinaLindaura26";
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_LOCKOUT_MS = 60_000;
 
